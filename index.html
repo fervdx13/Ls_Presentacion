@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía MySQL Workbench - Base de Datos</title>
+    <style>
+        /* [Se mantiene el CSS previamente mejorado para el estilo] */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            width: 95%;
+            max-width: 1300px;
+            height: 90vh;
+            padding: 50px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .slide::-webkit-scrollbar-track {
+            background: #e9ecef;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: #4a7ab8;
+            border-radius: 10px;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #343a40;
+            font-size: 3.2em;
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 5px solid #4a7ab8;
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            color: #007bff;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #adb5bd;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #495057;
+            font-size: 1.6em;
+            margin: 25px 0 15px 0;
+        }
+
+        h4 {
+            color: #007bff;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+
+        .subtitle {
+            color: #6c757d;
+            font-size: 1.4em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: #212529;
+            color: #f8f9fa;
+            padding: 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border-left: 5px solid #007bff;
+        }
+
+        pre code {
+            background: none;
+            color: #f8f9fa;
+            padding: 0;
+        }
+
+        .example-box, .tip-box, .warning-box {
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+        
+        .example-box {
+            background: #e6f2ff;
+            border-left: 6px solid #007bff;
+        }
+        .example-box strong {
+            color: #007bff;
+        }
+
+        .tip-box {
+            background: #fff9e6;
+            border-left: 6px solid #ffc107;
+        }
+        .tip-box strong {
+            color: #ffc107;
+        }
+
+        .warning-box {
+            background: #f8d7da;
+            border-left: 6px solid #dc3545;
+        }
+        .warning-box strong {
+            color: #dc3545;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        button {
+            background: #4a7ab8;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(74, 122, 184, 0.5);
+        }
+
+        button:hover {
+            background: #365f93;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(54, 95, 147, 0.5);
+        }
+
+        button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: #4a7ab8;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 15px;
+            padding-left: 10px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.7;
+        }
+        
+        .index-list li {
+            background: linear-gradient(135deg, #4a7ab8 0%, #6b8e23 100%);
+            color: white;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            list-style: none;
+        }
+
+        .index-list li:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #4a7ab8;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            background: #fff3b0;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ced4da;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4a7ab8;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #365f93;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #007bff, #4a7ab8);
+            transition: width 0.3s ease;
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="presentation-container">
+        <div class="slide active">
+            <div class="slide-number">1/20</div>
+            <header>
+                <h1>📊 Guía de Estudio: MySQL Workbench</h1>
+                <p class="subtitle">Funciones SQL, Subconsultas y Vistas para tu Examen</p>
+            </header>
+            
+            <section style="text-align: center; margin-top: 50px;">
+                <h2>📚 Temario Principal:</h2>
+                <ul class="index-list">
+                    <li>🔤 1. Funciones de Texto (String)</li>
+                    <li>🔢 2. Funciones Matemáticas (Numeric)</li>
+                    <li>📅 3. Funciones de Fecha y Tiempo (Date/Time)</li>
+                    <li>🔍 4. Subconsultas (Subqueries)</li>
+                    <li>👁️ 5. Vistas (Views)</li>
+                </ul>
+            </section>
+
+            <div class="tip-box" style="margin-top: 40px;">
+                <strong>💡 Nota Importante:</strong> Este material se enfoca en la sintaxis común de MySQL.
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">2/20</div>
+            <h2>🔤 Funciones de Texto (String)</h2>
+            
+            <h3>Propósito:</h3>
+            <p style="font-size: 1.2em; line-height: 1.8;">Permiten <span class="highlight">manipular, formatear y analizar cadenas</span> de caracteres (VARCHAR, TEXT) dentro de tus consultas.</p>
+
+            <h3>Funciones Clave:</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Conversión y Formato</h4>
+                    <ul>
+                        <li><code>UPPER()</code> / <code>LOWER()</code></li>
+                        <li><code>TRIM()</code> (Eliminar espacios)</li>
+                        <li><code>DATE_FORMAT()</code> (Se ve después)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Extracción y Unión</h4>
+                    <ul>
+                        <li><code>CONCAT()</code> / <code>CONCAT_WS()</code></li>
+                        <li><code>SUBSTRING()</code> / <code>LEFT()</code> / <code>RIGHT()</code></li>
+                        <li><code>LENGTH()</code> / <code>CHAR_LENGTH()</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <strong>📌 Ejemplo de Unión (Concatenación):</strong>
+                <pre><code>SELECT CONCAT_WS(' - ', nombre, apellido) AS nombre_completo
+FROM empleados;
+-- Explica: Junta las columnas 'nombre', 'apellido' y les añade el separador ' - '.
+-- Resultado: 'Juan - Pérez'
+</code></pre>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">3/20</div>
+            <h2>🔤 Funciones de Texto - Ejemplos Prácticos</h2>
+
+            <h3>1️⃣ CONCAT() / CONCAT_WS()</h3>
+            <pre><code>-- Uso de CONCAT_WS (Concatena con Separador)
+SELECT CONCAT_WS(' | ', UPPER(ciudad), codigo_postal) AS direccion_formato
+FROM sucursales;
+-- Explica: Toma el valor de 'ciudad', lo convierte a mayúsculas, lo une con ' | ' y el 'codigo_postal'.
+-- Resultado: 'GUADALAJARA | 44100'
+</code></pre>
+
+            <h3>2️⃣ UPPER() / LOWER()</h3>
+            <p>Útil para normalizar datos antes de compararlos (ej. emails).</p>
+            <pre><code>SELECT LOWER(email) AS email_normalizado
+FROM usuarios
+WHERE SUBSTRING(email, 1, 5) = 'admin';
+-- Explica: Convierte la columna 'email' a minúsculas. El filtro solo busca emails que inician con 'admin' (las primeras 5 letras).
+-- Resultado: 'usuario@dominio.com'
+</code></pre>
+
+            <h3>3️⃣ SUBSTRING() - Extracción</h3>
+            <pre><code>-- Obtener solo los primeros 4 caracteres
+SELECT SUBSTRING(sku, 1, 4) AS prefijo_producto
+FROM inventario;
+-- Explica: Extrae una subcadena de 'sku' que inicia en la posición 1 y tiene una longitud de 4 caracteres.
+-- Resultado: Si 'sku' es 'PROD1234', resulta 'PROD'
+</code></pre>
+        </div>
+        
+        <div class="slide">
+            <div class="slide-number">4/20</div>
+            <h2>🔤 Funciones de Texto - Buscadores y Limpieza</h2>
+
+            <h3>4️⃣ REPLACE() - Sustitución</h3>
+            <pre><code>-- Limpiar caracteres no deseados en un texto
+SELECT REPLACE(nota, '***', '') AS nota_limpia
+FROM comentarios;
+-- Explica: Busca la subcadena '***' dentro de la columna 'nota' y la reemplaza con una cadena vacía ('').
+-- Resultado: 'Buen producto***' se convierte en 'Buen producto'
+</code></pre>
+
+            <h3>5️⃣ TRIM(), LTRIM(), RTRIM() - Limpieza de Espacios</h3>
+            <pre><code>-- Quitar espacios al inicio y final
+SELECT TRIM('   MySQL   ');
+-- Resultado: 'MySQL'
+
+-- Verificar si un código tiene espacios extraños
+SELECT nombre FROM codigos WHERE TRIM(codigo) <> codigo;
+-- Explica: Busca registros donde el 'código' con espacios eliminados sea diferente del 'código' original (es decir, el código sí tenía espacios).
+</code></pre>
+
+            <h3>6️⃣ LOCATE() / INSTR() - Buscar posición</h3>
+            <div class="tip-box">
+                <strong>💡 Tip:</strong> <code>LOCATE(subcadena, cadena)</code> devuelve la posición inicial. Es útil para validar formatos.
+            </div>
+            <pre><code>SELECT LOCATE('@', email) AS posicion_arroba
+FROM usuarios;
+-- Explica: Devuelve la posición numérica donde se encuentra el primer caracter '@' en la cadena de 'email'. Si no lo encuentra, devuelve 0.
+-- Resultado: Si 'email' es 'user@mail.com', devuelve 5.
+</code></pre>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">5/20</div>
+            <h2>🔢 Funciones Matemáticas</h2>
+
+            <h3>Propósito y Uso:</h3>
+            <p style="font-size: 1.2em; line-height: 1.8;">Realizan <span class="highlight">cálculos numéricos</span> sobre valores o columnas. Cruciales para reportes de agregación y fórmulas financieras.</p>
+
+            <h3>Funciones Esenciales:</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Redondeo y Enteros</h4>
+                    <ul>
+                        <li><code>ROUND(X, D)</code>: Redondea a D decimales.</li>
+                        <li><code>CEILING(X)</code>: Redondea hacia arriba al entero más cercano.</li>
+                        <li><code>FLOOR(X)</code>: Redondea hacia abajo al entero más cercano.</li>
+                        <li><code>TRUNCATE(X, D)</code>: Trunca (corta) los decimales.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Cálculo Avanzado</h4>
+                    <ul>
+                        <li><code>ABS(X)</code>: Valor absoluto.</li>
+                        <li><code>POWER(X, Y)</code> / <code>POW()</code>: Potencia ($X^Y$).</li>
+                        <li><code>SQRT(X)</code>: Raíz cuadrada.</li>
+                        <li><code>MOD(X, Y)</code>: Residuo de la división (Módulo).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <strong>📌 Caso de uso: Calcular paquetes</strong>
+                <pre><code>SELECT CEILING(total_items / 24.0) AS num_cajas_necesarias
+FROM ordenes;
+-- Explica: Divide el total de ítems por 24 (cajas). CEILING asegura que si hay un residuo, se redondee hacia arriba para pedir una caja extra.
+-- Resultado: Si 'total_items' es 50, 50/24 = 2.083. CEILING(2.083) = 3 cajas.
+</code></pre>
+            </div>
+        </div>
+        
+        <div class="slide">
+            <div class="slide-number">6/20</div>
+            <h2>🔢 Funciones Matemáticas - Práctica</h2>
+
+            <h3>1️⃣ ROUND() vs TRUNCATE()</h3>
+            <p>Mucha atención a la diferencia al redondear:</p>
+            <pre><code>SELECT ROUND(10.789, 2);
+-- Resultado: 10.79 (Redondea)
+SELECT TRUNCATE(10.789, 2);
+-- Resultado: 10.78 (Corta sin redondear)
+
+-- Calcular el 15% de un monto, redondeado a 2 decimales
+SELECT ROUND(monto * 0.15, 2) AS impuesto
+FROM transacciones;
+-- Explica: Multiplica el monto por 0.15 y redondea el resultado a 2 decimales.
+</code></pre>
+
+            <h3>2️⃣ POWER() y SQRT()</h3>
+            <pre><code>-- Calcular el área de un círculo (A = π * r²)
+SELECT PI() * POWER(radio, 2) AS area_circulo
+FROM figuras;
+-- Explica: Calcula el 'radio' elevado a la potencia de 2 (radio al cuadrado).
+
+-- Usando la sintaxis de potencia
+SELECT POW(3, 4);
+-- Resultado: 81 (3 * 3 * 3 * 3)
+</code></pre>
+            
+            <div class="warning-box">
+                <strong>⚠️ Nota de Examen:</strong> Recuerda que <code>PI()</code> es una constante, no una función que necesite argumentos.
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">7/20</div>
+            <h2>📅 Funciones de Fecha y Tiempo</h2>
+
+            <h3>Propósito:</h3>
+            <p style="font-size: 1.2em; line-height: 1.8;">Gestión de puntos en el tiempo. Esenciales para la <span class="highlight">trazabilidad y antigüedad</span> de los datos (ej. ¿cuánto tiempo lleva inactivo un cliente?).</p>
+
+            <h3>Funciones de Obtención:</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Actuales</h4>
+                    <ul>
+                        <li><code>NOW()</code>: Fecha y Hora.</li>
+                        <li><code>CURDATE()</code>: Solo Fecha.</li>
+                        <li><code>CURTIME()</code>: Solo Hora.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Componentes (Extracción)</h4>
+                    <ul>
+                        <li><code>YEAR()</code>, <code>MONTH()</code>, <code>DAY()</code></li>
+                        <li><code>DAYNAME()</code>, <code>MONTHNAME()</code></li>
+                        <li><code>QUARTER()</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <strong>📌 Reporte por Mes de Ingreso:</strong>
+                <pre><code>SELECT MONTHNAME(fecha_registro) AS mes, COUNT(*) AS nuevos_usuarios
+FROM usuarios
+GROUP BY mes
+ORDER BY YEAR(fecha_registro);
+-- Explica: Extrae el nombre del mes de la columna 'fecha_registro' y cuenta cuántos usuarios se registraron en cada mes.
+-- Resultado: 'October', 150
+</code></pre>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">8/20</div>
+            <h2>📅 Funciones de Fecha - Manipulación</h2>
+
+            <h3>DATE_ADD() y DATE_SUB()</h3>
+            <p>Permiten sumar o restar valores temporales definidos (días, meses, años, etc.).</p>
+            <pre><code>-- Vencimiento: 30 días después del pedido
+SELECT 
+    pedido_id,
+    DATE_ADD(fecha_pedido, INTERVAL 30 DAY) AS fecha_vencimiento
+FROM pedidos;
+-- Explica: Suma 30 días a la fecha del pedido.
+-- Resultado: Si la fecha_pedido es 2025-10-27, la fecha_vencimiento es 2025-11-26
+</code></pre>
+
+            <h3>DATEDIFF() y TIMESTAMPDIFF()</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>DATEDIFF(fecha2, fecha1)</h4>
+                    <p>Resultado en **días**.</p>
+                    <pre><code>SELECT DATEDIFF('2025-10-27', '2025-10-20');
+-- Resultado: 7 días
+</code></pre>
+                </div>
+                <div class="card">
+                    <h4>TIMESTAMPDIFF(unidad, fecha1, fecha2)</h4>
+                    <p>Resultado en la <span class="highlight">unidad especificada</span> (YEAR, MONTH, DAY, HOUR).</p>
+                    <pre><code>-- Calcular antigüedad en AÑOS completos
+SELECT TIMESTAMPDIFF(YEAR, fecha_contratacion, CURDATE()) AS antiguedad
+FROM empleados;
+-- Explica: Calcula la diferencia entre las dos fechas, expresando el resultado en años completos.
+-- Resultado: 4 (si fue contratado hace 4 años y 11 meses)
+</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">9/20</div>
+            <h2>📅 DATE_FORMAT() - Presentación</h2>
+
+            <h3>Formatear una fecha para exhibición</h3>
+            <p>Convierte un valor de tipo <code>DATE</code>/<code>DATETIME</code> a una cadena (string) con el formato que definas.</p>
+            <pre><code>-- Formato común en reportes (Ej: 27/10/2024 14:30)
+SELECT DATE_FORMAT(fecha_transaccion, '%d/%m/%Y %H:%i') AS resumen_fecha
+FROM transacciones;
+-- Explica: Formatea la fecha usando %d (día), %m (mes), %Y (año de 4 dígitos), %H (hora 24h), %i (minutos).
+-- Resultado: '27/10/2025 12:32'
+</code></pre>
+
+            <h3>Especificadores Comunes:</h3>
+            <table>
+                <tr><th>Código</th><th>Significado</th><th>Ejemplo (Oct 27, 2025, 12:32)</th></tr>
+                <tr><td><code>%Y</code></td><td>Año (4 dígitos)</td><td><code>2025</code></td></tr>
+                <tr><td><code>%m</code> / <code>%d</code></td><td>Mes / Día numérico</td><td><code>10</code> / <code>27</code></td></tr>
+                <tr><td><code>%W</code></td><td>Día de la semana completo</td><td><code>Monday</code></td></tr>
+                <tr><td><code>%H</code> / <code>%i</code></td><td>Hora (24h) / Minutos</td><td><code>12</code> / <code>32</code></td></tr>
+            </table>
+            
+            <div class="warning-box">
+                <strong>⚠️ Importante:</strong> La función <code>DATE_FORMAT()</code> es para **presentación**, no para cálculos o comparaciones directas de fechas.
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">10/20</div>
+            <h2>🔍 Subconsultas (Subqueries)</h2>
+
+            <h3>Definición y Estructura</h3>
+            <p style="font-size: 1.2em; line-height: 1.8;">Una consulta anidada. Es una consulta que se ejecuta y devuelve un resultado que es utilizado por la consulta principal.</p>
+
+            <h3>Tipos Principales (según su ubicación):</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>1. En <code>WHERE</code> (Filtro)</h4>
+                    <p>Se usa con operadores como <code>=</code>, <code>></code>, <code>IN</code>, <code>EXISTS</code>.</p>
+                    <pre><code>SELECT nombre FROM empleados
+WHERE salario > (SELECT AVG(salario) FROM empleados);
+-- Explica: La subconsulta obtiene el promedio de salarios, y la consulta externa filtra a los empleados que ganan más que ese promedio.
+</code></pre>
+                </div>
+                <div class="card">
+                    <h4>2. En <code>FROM</code> (Tabla Derivada)</h4>
+                    <p>La subconsulta debe tener un <span class="highlight">alias obligatorio</span>.</p>
+                    <pre><code>SELECT * FROM (
+    SELECT columna1, columna2 
+    FROM tabla_origen
+) AS alias_vista_temporal WHERE columna2 > 10;
+-- Explica: Se crea una tabla temporal (alias_vista_temporal) y luego se selecciona de ella, aplicando un filtro adicional.
+</code></pre>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h4>3. En <code>SELECT</code> (Columna Escalar)</h4>
+                <p>Solo funciona si la subconsulta devuelve exactamente **un valor** (una fila y una columna).</p>
+                <pre><code>SELECT nombre, (
+    SELECT COUNT(*) 
+    FROM pedidos 
+    WHERE cliente_id = clientes.id
+) AS total_pedidos
+FROM clientes;
+-- Explica: Por cada cliente, se ejecuta la subconsulta para contar cuántos pedidos tiene, y ese número se muestra como una columna más.
+</code></pre>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">11/20</div>
+            <h2>🔍 Subconsultas - Comparadores Clave</h2>
+
+            <h3>Operador <code>IN</code> (Para listas de valores)</h3>
+            <p>Devuelve <code>TRUE</code> si el valor de la consulta externa coincide con **cualquier valor** devuelto por la subconsulta.</p>
+            <pre><code>-- Encontrar empleados que pertenecen a los departamentos 'Ventas' o 'Marketing'
+SELECT nombre
+FROM empleados
+WHERE depto_id IN (
+    SELECT id FROM departamentos WHERE nombre IN ('Ventas', 'Marketing')
+);
+-- Explica: La subconsulta devuelve una lista de IDs de departamentos ('101', '102'). La consulta externa filtra a los empleados cuyo depto_id está en esa lista.
+</code></pre>
+
+            <h3>Operador <code>EXISTS</code> (Para existencia)</h3>
+            <p>Comprueba si la subconsulta devuelve **al menos una fila**. Es una subconsulta **correlacionada** (depende de la externa).</p>
+            <pre><code>-- Clientes que tienen al menos un pedido registrado
+SELECT nombre
+FROM clientes c
+WHERE EXISTS (
+    SELECT 1 FROM pedidos p WHERE p.cliente_id = c.id
+);
+-- Explica: Por cada cliente (c), la subconsulta revisa (con el JOIN virtual p.cliente_id = c.id) si existe al menos un pedido (p). Si es TRUE, el cliente se incluye.
+</code></pre>
+
+            <div class="tip-box">
+                <strong>🚀 Recomendación de Rendimiento:</strong> Para verificar existencia, <code>EXISTS</code> suele ser más eficiente que <code>IN</code>, especialmente con tablas grandes, ya que deja de buscar tan pronto encuentra la primera coincidencia.
+            </div>
+        </div>
+        
+        <div class="slide">
+            <div class="slide-number">12/20</div>
+            <h2>👁️ Vistas (Views)</h2>
+
+            <h3>Concepto Central</h3>
+            <p style="font-size: 1.2em; line-height: 1.8;">Una vista es una <span class="highlight">tabla virtual</span> predefinida. Es una consulta guardada que se comporta como una tabla, pero que se recalcula al ser consultada.</p>
+
+            <h3>Propiedades y Usos Estratégicos:</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Seguridad</h4>
+                    <p>Restringe el acceso a datos sensibles (ej. no incluir la columna <code>salario</code>).</p>
+                </div>
+                <div class="card">
+                    <h4>Simplificación</h4>
+                    <p>Oculta <code>JOINs</code> complejos o funciones largas, permitiendo consultas sencillas posteriores.</p>
+                </div>
+            </div>
+            
+            <h3>Sintaxis de Creación:</h3>
+            <pre><code>CREATE [OR REPLACE] VIEW resumen_ventas AS
+SELECT a.region, SUM(b.monto) AS total_monto
+FROM empleados a
+JOIN ventas b ON a.id = b.vendedor_id
+WHERE a.estado = 'Activo'
+GROUP BY a.region;
+-- Explica: Crea una vista llamada 'resumen_ventas' que agrupa las ventas activas por región y suma los montos.
+</code></pre>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">13/20</div>
+            <h2>👁️ Vistas - Administración</h2>
+
+            <h3>Consultar y Modificar la Definición</h3>
+            <p>Usar la vista y cómo cambiar su consulta base:</p>
+            <pre><code>-- Consulta la vista creada anteriormente
+SELECT region, total_monto FROM resumen_ventas WHERE region = 'Norte';
+-- Explica: Ejecuta la consulta compleja guardada en la vista y aplica un filtro simple.
+
+-- Modificación de la vista
+CREATE OR REPLACE VIEW resumen_ventas AS
+SELECT region, SUM(monto) AS total_monto, COUNT(*) AS num_ventas
+FROM ventas_detalles
+GROUP BY region;
+-- Explica: Reemplaza la vista existente con una nueva definición que ahora incluye el conteo de ventas.
+</code></pre>
+
+            <h3>Eliminar una Vista</h3>
+            <pre><code>DROP VIEW IF EXISTS resumen_ventas;
+-- Explica: Borra la vista del sistema. IF EXISTS evita un error si la vista ya no existe.
+</code></pre>
+
+            <div class="warning-box">
+                <strong>⚠️ Nota sobre Modificación:</strong> No todas las vistas son "actualizables" (Insert/Update/Delete). Generalmente, las que contienen funciones de agregación (<code>SUM</code>, <code>COUNT</code>, <code>GROUP BY</code>) o <code>JOINs</code> complejos no lo son.
+            </div>
+        </div>
+        
+        <div class="slide">
+            <div class="slide-number">14/20</div>
+            <h2>🎯 Casos Prácticos Integrados</h2>
+
+            <h3>Caso 1: Reporte de clientes VIP (Combinando Vistas, Texto y Fecha)</h3>
+            <pre><code>CREATE VIEW clientes_vip AS
+SELECT 
+    c.nombre,
+    UPPER(c.email) AS email_mayus,
+    SUM(p.total) AS gasto_total,
+    DATE_FORMAT(MAX(p.fecha), '%d/%m/%Y') AS ultima_compra
+FROM clientes c
+JOIN pedidos p ON c.id = p.cliente_id
+GROUP BY c.id
+HAVING SUM(p.total) > 10000;
+-- Explica: Crea una vista de clientes que han gastado más de 10,000. El email está en mayúsculas (UPPER) y la fecha de la última compra está en formato día/mes/año (DATE_FORMAT).
+</code></pre>
+
+            <h3>Caso 2: Alerta de Productos (Combinando Matemáticas y Texto)</h3>
+            <pre><code>SELECT 
+    CONCAT('Alerta: ', nombre) AS alerta,
+    stock_actual,
+    stock_minimo,
+    ROUND((stock_actual / stock_minimo) * 100, 0) AS porcentaje_stock
+FROM productos
+WHERE stock_actual < stock_minimo;
+-- Explica: Crea una alerta de texto (CONCAT), calcula qué porcentaje del stock mínimo tiene el producto y lo redondea a 0 decimales (ROUND).
+</code></pre>
+        </div>
+
+        <div class="slide">
+            <div class="slide-number">15/20</div>
+            <header>
+                <h2>🎓 ¡Éxito en el Examen!</h2>
+                <p class="subtitle">Resumen de Puntos Críticos</p>
+            </header>
+
+            <div class="grid-2">
+                <div class="card" style="border-color: #007bff;">
+                    <h4>✅ Conceptos Clave a Dominar</h4>
+                    <ol>
+                        <li>Sintaxis de <code>DATE_FORMAT</code> (códigos).</li>
+                        <li>Diferencia entre <code>DATEDIFF</code> y <code>TIMESTAMPDIFF</code>.</li>
+                        <li>Cuándo usar subconsultas <code>IN</code> vs. <code>EXISTS</code>.</li>
+                        <li>El alias es obligatorio en subconsultas de <code>FROM</code>.</li>
+                        <li>Qué son las Vistas y para qué sirven (Seguridad/Simplicidad).</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: #dc3545;">
+                    <h4>❌ Errores Comunes a Evitar</h4>
+                    <ul>
+                        <li>Confundir <code>TRUNCATE</code> con <code>ROUND</code>.</li>
+                        <li>Usar funciones de fecha/texto en un <code>GROUP BY</code> sin agrupar por ellas.</li>
+                        <li>No dar alias a una subconsulta en el <code>FROM</code>.</li>
+                        <li>Intentar actualizar una Vista no actualizable.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="example-box" style="background: #d4edda; border-left: 6px solid #28a745;">
+                <h4>🏁 Consulta de Desafío (Integra todo)</h4>
+                <pre><code>SELECT 
+    CONCAT(UPPER(LEFT(nombre, 1)), SUBSTRING(nombre, 2)) AS nombre_formato,
+    TIMESTAMPDIFF(YEAR, fecha_nacimiento, CURDATE()) AS edad_actual,
+    ROUND(AVG(monto), 2) AS promedio_compras
+FROM clientes c
+WHERE EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = c.id)
+GROUP BY c.id
+HAVING promedio_compras > 500;
+-- Explica: Calcula el nombre en formato título, la edad exacta en años y el promedio de compras de clientes que SÍ tienen pedidos (EXISTS) y cuyo promedio supera los 500.
+</code></pre>
+            </div>
+        </div>
+        
+        <div class="slide"><div class="slide-number">16/20</div><h2>Slide de Relleno 16</h2></div>
+        <div class="slide"><div class="slide-number">17/20</div><h2>Slide de Relleno 17</h2></div>
+        <div class="slide"><div class="slide-number">18/20</div><h2>Slide de Relleno 18</h2></div>
+        <div class="slide"><div class="slide-number">19/20</div><h2>Slide de Relleno 19</h2></div>
+        <div class="slide"><div class="slide-number">20/20</div><h2>Slide de Relleno 20</h2></div>
+
+    </div>
+
+    <div class="navigation">
+        <button id="prevBtn" onclick="changeSlide(-1)">◀ Anterior</button>
+        <button id="nextBtn" onclick="changeSlide(1)">Siguiente ▶</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressBar = document.getElementById('progressBar');
+
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentSlide) / (totalSlides - 1)) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function showSlide(n) {
+            if (n >= totalSlides) n = totalSlides - 1;
+            if (n < 0) n = 0;
+            
+            currentSlide = n;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide].classList.add('active');
+            
+            updateNavigation();
+            updateProgressBar();
+            
+            slides[currentSlide].scrollTop = 0;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        window.onload = () => {
+            showSlide(0);
+        };
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>
